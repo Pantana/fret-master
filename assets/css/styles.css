@@ -1,0 +1,515 @@
+/* Fret Master — tema gelap modern, aksen amber/kayu */
+
+:root {
+  --ink: #0b0908;
+  --ink-soft: #14100c;
+  --amber: #f0a63c;
+  --amber-soft: #ffcf7a;
+  --edge: rgba(240, 166, 60, 0.16);
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--ink);
+  background-image:
+    radial-gradient(900px 520px at 12% -8%, rgba(240, 166, 60, 0.16), transparent 62%),
+    radial-gradient(700px 460px at 92% 4%, rgba(120, 66, 24, 0.28), transparent 60%),
+    repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.012) 0 1px, transparent 1px 3px);
+  color: #fdf4e7;
+  min-height: 100vh;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 120%, rgba(240, 166, 60, 0.08), transparent 55%);
+  z-index: 0;
+}
+
+::selection {
+  background: rgba(240, 166, 60, 0.35);
+}
+
+/* ---------------- Komponen ---------------- */
+
+.card {
+  position: relative;
+  border-radius: 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background:
+    linear-gradient(180deg, rgba(32, 24, 18, 0.92), rgba(17, 13, 10, 0.94));
+  box-shadow: 0 18px 40px -26px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+@media (min-width: 640px) {
+  .card {
+    border-radius: 1.25rem;
+  }
+}
+
+.kicker {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(240, 166, 60, 0.7);
+}
+
+.section-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #fdf0dc;
+}
+
+.step-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 999px;
+  background: rgba(240, 166, 60, 0.16);
+  border: 1px solid rgba(240, 166, 60, 0.4);
+  color: var(--amber-soft);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+/* Chip pemilih nada & kualitas */
+.chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-height: 52px;
+  padding: 6px 4px;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+  color: #f6e7d2;
+  transition: transform 0.12s ease, border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
+  cursor: pointer;
+}
+
+.chip:hover {
+  background: rgba(240, 166, 60, 0.1);
+  border-color: rgba(240, 166, 60, 0.35);
+}
+
+.chip:active {
+  transform: scale(0.96);
+}
+
+.chip[aria-pressed='true'] {
+  background: linear-gradient(180deg, rgba(240, 166, 60, 0.95), rgba(201, 122, 28, 0.95));
+  border-color: rgba(255, 207, 122, 0.85);
+  color: #1a0f05;
+  box-shadow: 0 8px 20px -10px rgba(240, 166, 60, 0.85);
+}
+
+.chip-main {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.chip-sub {
+  font-size: 0.6rem;
+  line-height: 1.1;
+  opacity: 0.6;
+  white-space: nowrap;
+}
+
+.chip-note .chip-main {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.chip-quality {
+  min-height: 54px;
+  padding: 8px 6px;
+}
+
+.chip-quality .chip-main {
+  font-size: 0.78rem;
+  white-space: normal;
+  text-align: center;
+}
+
+.chip:focus-visible,
+.btn:focus-visible,
+.voicing-dot:focus-visible,
+.string-btn:focus-visible {
+  outline: 2px solid var(--amber-soft);
+  outline-offset: 2px;
+}
+
+/* Tombol umum */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.55rem 0.85rem;
+  border-radius: 0.7rem;
+  border: 1px solid rgba(240, 166, 60, 0.28);
+  background: rgba(240, 166, 60, 0.1);
+  color: #ffe4b8;
+  font-size: 0.78rem;
+  font-weight: 600;
+  transition: background 0.16s ease, transform 0.1s ease, border-color 0.16s ease;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn:hover {
+  background: rgba(240, 166, 60, 0.2);
+  border-color: rgba(240, 166, 60, 0.55);
+}
+
+.btn:active {
+  transform: translateY(1px) scale(0.99);
+}
+
+.btn:disabled {
+  opacity: 0.32;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-primary {
+  background: linear-gradient(180deg, #f5b455, #d98a20);
+  border-color: rgba(255, 207, 122, 0.9);
+  color: #1c1005;
+  box-shadow: 0 10px 24px -14px rgba(240, 166, 60, 0.9);
+}
+
+.btn-primary:hover {
+  background: linear-gradient(180deg, #ffc670, #e5962a);
+}
+
+.btn-ghost {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 240, 220, 0.82);
+}
+
+.btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* Navigasi voicing */
+.voicing-dot {
+  min-width: 46px;
+  padding: 5px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.03);
+  color: rgba(255, 236, 210, 0.7);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transition: all 0.16s ease;
+  cursor: pointer;
+}
+
+.voicing-dot:hover {
+  border-color: rgba(240, 166, 60, 0.45);
+  color: #ffe4b8;
+}
+
+.voicing-dot[aria-pressed='true'] {
+  background: rgba(240, 166, 60, 0.9);
+  border-color: rgba(255, 207, 122, 0.95);
+  color: #1c1005;
+}
+
+/* Pemilih senar */
+.string-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  min-width: 40px;
+  padding: 5px 6px;
+  border-radius: 0.6rem;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.03);
+  color: #f7e8d3;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.string-btn:hover:not(:disabled) {
+  border-color: rgba(240, 166, 60, 0.5);
+  background: rgba(240, 166, 60, 0.12);
+}
+
+.string-btn:disabled {
+  opacity: 0.28;
+  cursor: not-allowed;
+}
+
+.string-btn-name {
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.string-btn-num {
+  font-size: 0.55rem;
+  opacity: 0.55;
+}
+
+/* Panel penjelasan */
+.mini-label {
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(255, 214, 160, 0.55);
+  margin-bottom: 2px;
+}
+
+.note-badge {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(240, 166, 60, 0.32);
+  background: rgba(240, 166, 60, 0.1);
+  font-size: 0.78rem;
+  color: #ffe6bd;
+}
+
+.note-badge b {
+  font-weight: 700;
+}
+
+.note-badge span {
+  font-size: 0.62rem;
+  opacity: 0.65;
+}
+
+.note-badge span::before {
+  content: '·';
+  margin-right: 2px;
+  opacity: 0.8;
+}
+
+.step,
+.tip {
+  position: relative;
+  padding-left: 1.4rem;
+  font-size: 0.78rem;
+  line-height: 1.55;
+  color: rgba(253, 240, 220, 0.82);
+  margin-bottom: 0.5rem;
+}
+
+.step::before {
+  content: counter(step);
+  counter-increment: step;
+  position: absolute;
+  left: 0;
+  top: 0.15rem;
+  width: 1rem;
+  height: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: rgba(240, 166, 60, 0.16);
+  border: 1px solid rgba(240, 166, 60, 0.32);
+  color: #ffd9a0;
+  font-size: 0.58rem;
+  font-weight: 700;
+}
+
+#info-steps {
+  counter-reset: step;
+}
+
+.step-barre::before {
+  background: rgba(240, 166, 60, 0.9);
+  color: #1c1005;
+  border-color: #ffd9a0;
+}
+
+.step-mute::before {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: rgba(255, 240, 220, 0.7);
+}
+
+.tip::before {
+  content: '◆';
+  position: absolute;
+  left: 0.15rem;
+  top: 0;
+  color: rgba(240, 166, 60, 0.75);
+  font-size: 0.6rem;
+}
+
+/* ---------------- Fretboard SVG ---------------- */
+
+#fretboard {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.fb-fret {
+  stroke: #cbb79a;
+  stroke-opacity: 0.45;
+  stroke-width: 2;
+}
+
+.fb-nut {
+  stroke: #f3e4cb;
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+
+.fb-string {
+  stroke: #ded0bb;
+  stroke-opacity: 0.75;
+}
+
+.fb-string-label {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  fill: rgba(255, 236, 210, 0.5);
+}
+
+.fb-string-label.is-muted {
+  fill: rgba(255, 236, 210, 0.22);
+}
+
+.fb-tuning {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 8px;
+  fill: rgba(255, 236, 210, 0.28);
+}
+
+.fb-fretnum {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  fill: #ffcf7a;
+}
+
+.fb-fretnum-sub {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 8px;
+  fill: rgba(255, 207, 122, 0.55);
+}
+
+.fb-open {
+  fill: none;
+  stroke: #ffcf7a;
+  stroke-width: 2.4;
+}
+
+.fb-mute {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  fill: rgba(255, 236, 210, 0.42);
+}
+
+.fb-dot-text {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  fill: #2a1708;
+  pointer-events: none;
+}
+
+.fb-barre {
+  pointer-events: none;
+}
+
+.fb-lane {
+  fill: transparent;
+  cursor: pointer;
+  transition: fill 0.14s ease;
+}
+
+.fb-lane:hover {
+  fill: rgba(255, 207, 122, 0.09);
+}
+
+.fb-lane.fb-lane-muted {
+  cursor: default;
+}
+
+.fb-lane.is-plucked {
+  animation: lane-flash 0.22s ease-out;
+}
+
+@keyframes lane-flash {
+  0% { fill: rgba(255, 207, 122, 0.42); }
+  100% { fill: rgba(255, 207, 122, 0); }
+}
+
+@media (max-width: 420px) {
+  .fb-tuning-group {
+    display: none;
+  }
+}
+
+/* ---------------- Lain-lain ---------------- */
+
+.scrollbar-hide {
+  scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+#audio-hint {
+  transition: opacity 0.3s ease, transform 0.3s ease, max-height 0.3s ease;
+  max-height: 3rem;
+  overflow: hidden;
+}
+
+#audio-hint.is-hidden {
+  opacity: 0;
+  max-height: 0;
+  transform: translateY(-4px);
+}
+
+.audio-ready #audio-hint {
+  opacity: 0;
+  max-height: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

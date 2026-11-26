@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Fret Master — Variasi Chord Gitar Interaktif</title>
+    <meta
+      name="description"
+      content="Fret Master: jelajahi 12 nada dasar, 10 kualitas chord, dan beberapa posisi fret dengan diagram fretboard SVG interaktif serta suara gitar dari Web Audio API."
+    />
+    <meta name="theme-color" content="#0b0908" />
+    <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'system-ui', 'sans-serif'],
+              display: ['"Space Grotesk"', 'system-ui', 'sans-serif'],
+            },
+          },
+        },
+      };
+    </script>
+    <link rel="stylesheet" href="./assets/css/styles.css" />
+  </head>
+
+  <body class="font-sans antialiased">
+    <header class="sticky top-0 z-30 border-b border-amber-500/10 bg-[#0b0908]/85 backdrop-blur-md">
+      <div class="mx-auto flex w-full max-w-7xl items-center gap-3 px-3 py-2.5 sm:px-5 sm:py-3 lg:px-8">
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-400/30 bg-gradient-to-b from-amber-400/25 to-amber-700/10 shadow-lg shadow-amber-900/20">
+          <svg viewBox="0 0 24 24" class="h-6 w-6" aria-hidden="true">
+            <path
+              d="M4 17.5c0-4 3.5-7.5 7.5-7.5H20l-3.2 3.2a4.5 4.5 0 0 1-3.2 1.3H12l-3 3"
+              fill="none"
+              stroke="#ffcf7a"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <circle cx="9.5" cy="14.5" r="2.6" fill="none" stroke="#f0a63c" stroke-width="1.5" />
+            <path d="M15.5 6.5 18 4M17 9l2.5-2.5" stroke="#ffcf7a" stroke-width="1.4" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <p class="hidden text-[10px] font-semibold uppercase tracking-[0.26em] text-amber-500/70 sm:block">Belajar chord gitar</p>
+          <h1 class="font-display text-lg font-bold leading-tight text-amber-50 sm:text-xl">
+            Fret <span class="text-amber-400">Master</span>
+          </h1>
+        </div>
+        <div class="ml-auto flex items-center gap-2">
+          <p class="hidden text-[11px] text-amber-100/40 sm:block">12 nada · 10 kualitas · multi-posisi</p>
+          <button
+            id="sound-toggle"
+            type="button"
+            class="btn btn-ghost"
+            aria-pressed="true"
+            aria-label="Aktif/nonaktifkan suara gitar"
+          >
+            <svg viewBox="0 0 24 24" class="h-4 w-4" aria-hidden="true">
+              <path
+                d="M4 10v4h3l4 3.5v-11L7 10H4z M16 9a4 4 0 0 1 0 6 M18.5 6.5a8 8 0 0 1 0 11"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <span id="sound-label">Suara aktif</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="relative mx-auto w-full max-w-7xl px-3 pb-20 pt-4 sm:px-5 sm:pt-6 lg:px-8">
+      <div class="grid gap-4 sm:gap-5">
+        <!-- Pemilih nada dasar & kualitas -->
+        <section class="card p-3.5 sm:p-5" aria-labelledby="step-1">
+          <div class="mb-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+            <h2 id="step-1" class="section-title"><span class="step-badge">1</span> Pilih nada dasar</h2>
+            <p class="text-xs text-amber-100/45">
+              Aktif: <span id="root-hint" class="font-semibold text-amber-300">C</span>
+            </p>
+          </div>
+          <div id="root-notes" class="grid grid-cols-6 gap-1.5 sm:grid-cols-12 sm:gap-2" role="group" aria-label="Nada dasar"></div>
+
+          <div class="my-4 h-px bg-gradient-to-r from-transparent via-amber-500/20 to-transparent"></div>
+
+          <div class="mb-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+            <h2 id="step-2" class="section-title"><span class="step-badge">2</span> Pilih kualitas chord</h2>
+            <p id="quality-count" class="text-xs text-amber-100/45">10 kualitas chord</p>
+          </div>
+          <div
+            id="quality-list"
+            class="grid grid-cols-2 gap-1.5 sm:grid-cols-3 sm:gap-2 lg:grid-cols-5"
+            role="group"
+            aria-label="Kualitas chord"
+          ></div>
+        </section>
+
+        <!-- Area utama: fretboard + penjelasan -->
+        <div class="grid gap-4 sm:gap-5 lg:grid-cols-[minmax(0,1fr)_380px] xl:grid-cols-[minmax(0,1fr)_410px]">
+          <section class="card overflow-hidden" aria-labelledby="step-3">
+            <div class="flex flex-wrap items-end justify-between gap-3 border-b border-white/5 px-3.5 py-3.5 sm:px-5 sm:py-4">
+              <div class="min-w-0">
+                <p class="kicker">Chord aktif</p>
+                <h2 id="chord-symbol" class="font-display text-3xl font-bold leading-none text-amber-200 sm:text-4xl">C</h2>
+                <p id="chord-sub" class="mt-1 text-xs text-amber-100/55 sm:text-sm">Major · 1 – 3 – 5</p>
+              </div>
+              <div class="text-right">
+                <p id="voicing-count" class="text-[10px] uppercase tracking-[0.16em] text-amber-100/40">Posisi 1 dari 3</p>
+                <p id="voicing-name" class="font-display text-sm font-semibold text-amber-300">Open chord</p>
+                <p id="voicing-fret" class="text-[11px] text-amber-100/45">Fret 0–3</p>
+              </div>
+            </div>
+
+            <div class="px-2.5 pb-4 pt-4 sm:px-5">
+              <div id="fretboard-wrap" class="mx-auto w-full max-w-[330px] sm:max-w-[380px] xl:max-w-[420px]">
+                <svg id="fretboard" class="w-full" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 276 372" aria-label="Diagram fretboard"></svg>
+              </div>
+
+              <div class="mt-1 flex items-center justify-between gap-2">
+                <button id="prev-voicing" type="button" class="btn btn-ghost px-2.5" aria-label="Posisi fret sebelumnya">
+                  <span aria-hidden="true">‹</span><span class="hidden sm:inline">Sebelumnya</span>
+                </button>
+                <div id="voicing-dots" class="flex flex-wrap justify-center gap-1.5" role="group" aria-label="Pilih posisi fret"></div>
+                <button id="next-voicing" type="button" class="btn btn-ghost px-2.5" aria-label="Posisi fret berikutnya">
+                  <span class="hidden sm:inline">Berikutnya</span><span aria-hidden="true">›</span>
+                </button>
+              </div>
+
+              <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
+                <button id="strum-down" type="button" class="btn btn-primary">
+                  <svg viewBox="0 0 24 24" class="h-4 w-4" aria-hidden="true">
+                    <path d="M5 7v10M9 6v12M13 7v10M17 8v8M21 10v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                  </svg>
+                  Strum
+                </button>
+                <button id="strum-up" type="button" class="btn">
+                  <svg viewBox="0 0 24 24" class="h-4 w-4" aria-hidden="true">
+                    <path d="M4 9l2 6M8 8l2 8M12 9l2 6M16 10l2 4M20 11l1 2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                  </svg>
+                  Strum atas
+                </button>
+                <button id="arpeggio" type="button" class="btn btn-ghost">Petik satu per satu</button>
+                <button id="toggle-notes" type="button" class="btn btn-ghost" aria-pressed="false">
+                  <span>Tampilkan nada</span>
+                </button>
+              </div>
+
+              <div id="string-picker" class="mt-3 flex flex-wrap items-center justify-center gap-1.5" role="group" aria-label="Petik per senar"></div>
+
+              <p id="audio-hint" class="mt-3 text-center text-[11px] text-amber-100/40">
+                Ketuk titik pada diagram atau tombol di atas untuk membunyikan gitar.
+              </p>
+
+              <div class="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1 text-[10.5px] text-amber-100/40">
+                <span><b class="text-amber-300">1–4</b> nomor jari</span>
+                <span><b class="text-amber-300">O</b> senar terbuka</span>
+                <span><b class="text-amber-300">✕</b> diredam</span>
+                <span><b class="text-amber-300">8</b> fret awal</span>
+              </div>
+            </div>
+          </section>
+
+          <aside class="flex flex-col gap-4">
+            <section class="card p-4 sm:p-5" aria-labelledby="step-4">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <p class="kicker">Panduan chord</p>
+                  <h2 id="step-4" class="font-display text-base font-semibold text-amber-100">Formula &amp; cara bermain</h2>
+                </div>
+                <span class="rounded-full border border-amber-400/30 bg-amber-400/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-amber-300">Teori</span>
+              </div>
+              <p id="info-position" class="mt-2 text-xs text-amber-200/50">Posisi terbuka · Open chord</p>
+
+              <div class="mt-4 grid grid-cols-2 gap-3">
+                <div class="rounded-xl border border-white/5 bg-white/[0.03] px-3 py-2.5">
+                  <p class="mini-label">Formula interval</p>
+                  <p id="info-formula" class="font-display text-sm font-semibold text-amber-200">1 – 3 – 5</p>
+                </div>
+                <div class="rounded-xl border border-white/5 bg-white/[0.03] px-3 py-2.5">
+                  <p class="mini-label">Nada penyusun</p>
+                  <p id="info-notes" class="flex flex-wrap gap-1"></p>
+                </div>
+              </div>
+
+              <div class="mt-4">
+                <p class="mini-label">Karakter suara</p>
+                <p id="info-mood" class="text-[13px] leading-relaxed text-amber-50/75"></p>
+              </div>
+
+              <div class="mt-4">
+                <p class="mini-label">Langkah penempatan jari</p>
+                <ol id="info-steps" class="mt-2 list-none"></ol>
+              </div>
+
+              <div class="mt-4 rounded-xl border border-amber-500/15 bg-amber-500/[0.06] px-3.5 py-3">
+                <p class="mini-label text-amber-300/80">Tips bunyi bersih</p>
+                <ul id="info-tips" class="mt-1.5 list-none"></ul>
+              </div>
+            </section>
+
+            <section class="card p-4 sm:p-5">
+              <p class="kicker">Cara membaca</p>
+              <h2 class="font-display text-base font-semibold text-amber-100">Diagram fretboard</h2>
+              <p class="mt-2 text-[13px] leading-relaxed text-amber-50/70">
+                Senar 6 (E rendah) ada di paling kiri, senar 1 (E tinggi) di paling kanan. Angka di dalam titik adalah
+                nomor jari: <b class="text-amber-200">1</b> telunjuk, <b class="text-amber-200">2</b> tengah,
+                <b class="text-amber-200">3</b> manis, <b class="text-amber-200">4</b> kelingking. Lingkaran
+                <b class="text-amber-200">O</b> berarti senar terbuka, <b class="text-amber-200">✕</b> berarti senar
+                diredam. Bila diagram tidak menampilkan nut, angka di kiri adalah fret awal.
+              </p>
+            </section>
+          </aside>
+        </div>
+      </div>
+    </main>
+
+    <footer class="border-t border-white/5 py-6">
+      <div class="mx-auto flex w-full max-w-7xl flex-col items-center gap-1 px-4 text-center text-[11px] text-amber-100/35 sm:flex-row sm:justify-between sm:text-left">
+        <p>Fret Master — latihan chord gitar 100% di browser, tanpa server.</p>
+        <p>Diagram SVG · Web Audio API · <span id="footer-note">geser diagram untuk pindah posisi</span></p>
+      </div>
+    </footer>
+
+    <noscript>
+      <p class="p-4 text-center text-amber-200">Aplikasi ini membutuhkan JavaScript untuk menggambar diagram dan membunyikan gitar.</p>
+    </noscript>
+
+    <script type="module" src="./assets/js/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,7 @@
+# Screenshot hasil uji browser (tidak dipakai aplikasi)
+artifacts/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp

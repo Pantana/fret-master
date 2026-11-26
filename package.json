@@ -1,0 +1,11 @@
+{
+  "name": "fret-master",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Aplikasi web statis untuk mempelajari variasi chord gitar (CAGED), posisi fret, dan teori interval.",
+  "scripts": {
+    "start": "python3 -m http.server 3000 --bind 0.0.0.0",
+    "validate": "node scripts/validate.mjs"
+  }
+}
