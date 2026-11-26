@@ -53,6 +53,10 @@ masuk akal. Total ±435 voicing diuji.
    `I–vi–IV–V` menjadi `Cmaj7 – Am7 – Fmaj7 – G7` di jazz, atau `Cadd9 – Am7 – Fadd9 – G7`
    di J-Pop. Bar bisa dipecah menjadi turnaround ii–V atau tritone substitution.
 
+Semua segmen chord dipakai — tidak ada pemotongan diam-diam. Bila chart panjang
+(mis. progresi 4 bar yang diulang puluhan kali), pola yang berulang utuh ditampilkan
+satu putaran dengan keterangan `×N`, dan pemutar tetap memainkan seluruh lagu.
+
 Analisis bersifat heuristik: rekaman dengan distorsi, drum besar, atau vokal dominan bisa
 salah terbaca, jadi selalu bandingkan dengan chord chart asli.
 

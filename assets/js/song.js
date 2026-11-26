@@ -4,7 +4,7 @@
 
 import { audio } from './app.js';
 import { analyzeAudioFile } from './analyze.js';
-import { PATTERN_LABEL, VIBES, buildArrangement, getVibe } from './reharm.js';
+import { PATTERN_LABEL, VIBES, buildArrangement, findBarLoop, getVibe } from './reharm.js';
 import { buildVoicings } from './chords.js';
 import { renderFretboard } from './fretboard.js';
 import { NOTE_NAMES, chordSymbol } from './music.js';
@@ -27,6 +27,7 @@ const els = {
   blurb: $('song-blurb'),
   meta: $('song-meta'),
   chart: $('song-chart'),
+  chartNote: $('song-chart-note'),
   diagrams: $('song-diagrams'),
   play: $('song-play'),
   stop: $('song-stop'),
@@ -40,6 +41,7 @@ const state = {
   playing: false,
   timer: null,
   barIndex: 0,
+  loopPeriod: 0,
 };
 
 const voicingCache = new Map();
@@ -148,11 +150,18 @@ function renderArrangement() {
   stopPlayback();
 
   const { vibe, bars } = arrangement;
+  // Progresi yang berulang utuh ditampilkan satu putaran, bukan dipotong:
+  // pemutar tetap memainkan semua bar, bagan hanya lebih ringkas.
+  const loop = findBarLoop(bars);
+  const viewBars = loop ? bars.slice(0, loop.period) : bars;
+  state.loopPeriod = loop ? loop.period : 0;
+
   els.blurb.textContent = vibe.blurb;
   els.meta.textContent = `${bars.length} bar · ${vibe.bpm} BPM · ${PATTERN_LABEL[vibe.pattern]}`;
+  renderChartNote(loop, bars.length);
 
   els.chart.innerHTML = '';
-  bars.forEach((bar, index) => {
+  viewBars.forEach((bar, index) => {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'song-bar';
@@ -170,6 +179,17 @@ function renderArrangement() {
   });
 
   renderDiagrams(bars);
+}
+
+function renderChartNote(loop, totalBars) {
+  let text = '';
+  if (loop) {
+    text = `Progresi ${loop.period} bar terdeteksi berulang ${loop.repeats}× (total ${totalBars} bar). Bagan menampilkan satu putaran; pemutar tetap memainkan seluruh lagu.`;
+  } else if (totalBars > 32) {
+    text = `Semua ${totalBars} bar ditampilkan — gulir bagan untuk melihat sisanya.`;
+  }
+  els.chartNote.textContent = text;
+  els.chartNote.classList.toggle('hidden', !text);
 }
 
 function renderDiagrams(bars) {
@@ -244,12 +264,13 @@ function playBar(index) {
   });
 }
 
-function highlightBar(index) {
+function highlightBar(playIndex) {
+  const chartIndex = state.loopPeriod ? playIndex % state.loopPeriod : playIndex;
   els.chart.querySelectorAll('[data-bar]').forEach((node) => {
-    node.classList.toggle('is-active', Number(node.dataset.bar) === index);
+    node.classList.toggle('is-active', Number(node.dataset.bar) === chartIndex);
   });
-  const bar = state.arrangement && state.arrangement.bars[index];
-  els.now.textContent = bar ? `Bar ${index + 1}: ${bar.chords.map((c) => c.symbol).join(' / ')}` : '';
+  const bar = state.arrangement && state.arrangement.bars[playIndex];
+  els.now.textContent = bar ? `Bar ${playIndex + 1}: ${bar.chords.map((c) => c.symbol).join(' / ')}` : '';
 }
 
 function tick() {

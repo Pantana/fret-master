@@ -131,6 +131,33 @@ export const PATTERN_LABEL = {
   arpeggio: 'arpeggio 4 nada',
 };
 
+const barSignature = (bar) => bar.chords.map((chord) => `${chord.rootPc}:${chord.qualityId}`).join('>');
+
+/**
+ * Deteksi pola bar yang berulang utuh (mis. progresi 4 bar diulang 24×).
+ * Dipakai agar chart lagu panjang tetap ringkas tanpa memotong chord.
+ * @returns {{period: number, repeats: number} | null}
+ */
+export function findBarLoop(bars, maxPeriod = 16, minRepeats = 3) {
+  const total = bars.length;
+  if (total < maxPeriod / 2 || total < 12) return null;
+  for (let period = 2; period <= Math.min(maxPeriod, Math.floor(total / minRepeats)); period += 1) {
+    if (total % period !== 0) continue;
+    const base = bars.slice(0, period).map(barSignature);
+    let repeats = 1;
+    for (let start = period; start < total; start += period) {
+      const chunk = bars.slice(start, start + period).map(barSignature);
+      if (chunk.length !== period || chunk.some((sig, i) => sig !== base[i])) {
+        repeats = 0;
+        break;
+      }
+      repeats += 1;
+    }
+    if (repeats >= minRepeats && period * repeats === total) return { period, repeats };
+  }
+  return null;
+}
+
 /**
  * Susun chart aransemen dari hasil analisis.
  * @returns {{vibe: object, bars: Array, keyLabel: string, totalBars: number}}

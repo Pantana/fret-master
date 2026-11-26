@@ -333,7 +333,7 @@ export async function analyzeAudioFile(file, onProgress = () => {}) {
     name: file.name,
     duration: buffer.duration,
     key,
-    segments: segments.slice(0, 64),
+    segments,
     analyzedAt: new Date().toISOString(),
   };
 }
