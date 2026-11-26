@@ -180,19 +180,19 @@ export class GuitarAudio {
    * @param {number[]} midis urut sesuai arah strum
    * @param {'down'|'up'} direction
    */
-  strum(midis, direction = 'down', spread = 0.032) {
+  strum(midis, direction = 'down', spread = 0.032, when = 0) {
     if (!midis || !midis.length) return;
     this.resume();
     midis.forEach((midi, i) => {
       const velocity = 0.92 - i * 0.03;
-      this.pluck(midi, i * spread, direction === 'up' ? velocity * 0.92 : velocity);
+      this.pluck(midi, when + i * spread, direction === 'up' ? velocity * 0.92 : velocity);
     });
   }
 
   /** Petik berurutan (arpeggio) dari senar terendah ke tertinggi. */
-  arpeggio(midis, gap = 0.13) {
+  arpeggio(midis, gap = 0.13, when = 0) {
     if (!midis || !midis.length) return;
     this.resume();
-    midis.forEach((midi, i) => this.pluck(midi, i * gap, 0.75));
+    midis.forEach((midi, i) => this.pluck(midi, when + i * gap, 0.75));
   }
 }

@@ -16,7 +16,7 @@ import { buildVoicings, explainVoicing } from './chords.js';
 import { animatePluck, renderFretboard } from './fretboard.js';
 import { GuitarAudio } from './audio.js';
 
-const audio = new GuitarAudio();
+export const audio = new GuitarAudio();
 const $ = (id) => document.getElementById(id);
 
 const state = {

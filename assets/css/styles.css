@@ -513,3 +513,177 @@ body::before {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ---------------- Analisis lagu & reharmonisasi ---------------- */
+
+.song-drop {
+  border: 1px dashed rgba(240, 166, 60, 0.32);
+  border-radius: 1rem;
+  background: linear-gradient(180deg, rgba(240, 166, 60, 0.07), rgba(240, 166, 60, 0.02));
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+
+.song-drop:hover,
+.song-drop.is-over {
+  border-color: rgba(255, 207, 122, 0.72);
+  background: rgba(240, 166, 60, 0.13);
+}
+
+.song-drop-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 16px 14px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.song-drop-title {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #ffe9c6;
+}
+
+.song-drop-sub {
+  font-size: 11px;
+  color: rgba(253, 244, 231, 0.45);
+}
+
+.song-timeline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-height: 128px;
+  overflow-y: auto;
+}
+
+.song-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 3px 7px;
+  border-radius: 0.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+  font-size: 11.5px;
+  color: #ffe9c6;
+}
+
+.song-chip b {
+  font-weight: 600;
+}
+
+.song-chip i {
+  font-style: normal;
+  font-size: 9.5px;
+  color: rgba(253, 244, 231, 0.4);
+}
+
+.song-chip.is-weak {
+  opacity: 0.6;
+  border-style: dashed;
+}
+
+.chip-vibe {
+  min-height: 46px;
+}
+
+.chip-vibe .chip-main {
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.chip-vibe .chip-sub {
+  font-size: 9.5px;
+  text-align: center;
+  opacity: 0.72;
+}
+
+.song-chart {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(82px, 1fr));
+  gap: 5px;
+  max-height: 226px;
+  overflow-y: auto;
+}
+
+.song-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 4px;
+  border-radius: 0.6rem;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.025);
+  color: #ffe9c6;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+}
+
+.song-bar:hover {
+  border-color: rgba(240, 166, 60, 0.42);
+  background: rgba(240, 166, 60, 0.1);
+}
+
+.song-bar.is-active {
+  border-color: rgba(255, 207, 122, 0.85);
+  background: rgba(240, 166, 60, 0.22);
+  box-shadow: 0 0 0 1px rgba(255, 207, 122, 0.25);
+}
+
+.song-bar-chord {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.15;
+}
+
+.song-bar-chord b {
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.song-bar-chord i {
+  font-style: normal;
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  color: rgba(240, 166, 60, 0.78);
+}
+
+.song-diagrams {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.song-diagram {
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 0.75rem;
+  background: rgba(255, 255, 255, 0.02);
+  padding: 6px 4px;
+  text-align: center;
+}
+
+.song-diagram-title {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffcf7a;
+}
+
+.song-diagram-svg {
+  display: block;
+  width: 100%;
+  max-width: 98px;
+  height: auto;
+  margin: 2px auto;
+}
+
+.song-diagram-sub {
+  font-size: 9.5px;
+  color: rgba(253, 244, 231, 0.4);
+}

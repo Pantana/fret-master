@@ -4,6 +4,10 @@ Aplikasi web statis untuk mempelajari variasi chord gitar: 12 nada dasar, 10 kua
 chord, dan beberapa posisi fret per chord, dilengkapi diagram fretboard SVG interaktif,
 sintesis suara gitar (Web Audio API murni), serta panduan teori & teknik bermain.
 
+Ada juga **analisis lagu**: unggah file audio (mp3/wav), aplikasi menebak nada dasar dan
+chord-nya di browser, lalu mengubah progresi itu ke beberapa vibe/genre — J-Pop, J-Rock,
+jazz/city pop, lo-fi, neo-soul, atau pop akustik — lengkap dengan diagram dan pemutar.
+
 ## Menjalankan secara lokal
 
 ```bash
@@ -24,6 +28,9 @@ assets/js/chords.js        Kamus shape (movable + open) & generator voicing
 assets/js/audio.js         Synth gitar Web Audio (additive harmonic + noise pick + reverb)
 assets/js/fretboard.js     Renderer diagram SVG dinamis
 assets/js/app.js           State UI, selektor nada/kualitas, navigasi posisi, audio
+assets/js/analyze.js       Analisis audio: FFT → chroma → chord + nada dasar
+assets/js/reharm.js        Preset vibe/genre untuk reharmonisasi progresi
+assets/js/song.js          UI analisis lagu: unggah file, chart aransemen, pemutar
 scripts/validate.mjs       Validator teori musik untuk seluruh voicing
 ```
 
@@ -36,6 +43,18 @@ npm run validate
 Skrip memeriksa 120 chord (12 nada × 10 kualitas): setiap voicing minimal 3 posisi fret
 berbeda, semua nada termasuk nada dasar yang benar, nomor jari valid, dan jangkauan fret
 masuk akal. Total ±435 voicing diuji.
+
+## Analisis lagu (di browser)
+
+1. Buka bagian **Analisis lagu & ubah vibe**, pilih atau seret file audio (maks 10 menit).
+2. Audio didekode, diubah ke mono 11 kHz, lalu dianalisis per frame (FFT 2048 + chroma).
+   Setiap frame dicocokkan ke 84 template chord (12 nada × 7 kualitas) dan dihaluskan.
+3. Pilih vibe. Progresi ditransformasi berdasarkan derajat harmoni, mis.
+   `I–vi–IV–V` menjadi `Cmaj7 – Am7 – Fmaj7 – G7` di jazz, atau `Cadd9 – Am7 – Fadd9 – G7`
+   di J-Pop. Bar bisa dipecah menjadi turnaround ii–V atau tritone substitution.
+
+Analisis bersifat heuristik: rekaman dengan distorsi, drum besar, atau vokal dominan bisa
+salah terbaca, jadi selalu bandingkan dengan chord chart asli.
 
 ## Deploy ke GitHub Pages
 
