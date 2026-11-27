@@ -3,7 +3,8 @@
  */
 
 import { audio } from './app.js';
-import { analyzeAudioFile } from './analyze.js';
+import { analyzeAudioBlob, analyzeAudioFile } from './analyze.js';
+import { MIC_MAX_SECONDS, isMicSupported, micErrorMessage, startMicRecording } from './mic.js';
 import { PATTERN_LABEL, VIBES, buildArrangement, findBarLoop, getVibe } from './reharm.js';
 import { buildVoicings } from './chords.js';
 import { renderFretboard } from './fretboard.js';
@@ -32,6 +33,10 @@ const els = {
   play: $('song-play'),
   stop: $('song-stop'),
   now: $('song-now'),
+  cancel: $('song-cancel'),
+  record: $('song-record'),
+  recordLabel: $('song-record-label'),
+  recordHint: $('song-record-hint'),
 };
 
 const state = {
@@ -42,6 +47,9 @@ const state = {
   timer: null,
   barIndex: 0,
   loopPeriod: 0,
+  controller: null,
+  recorder: null,
+  recording: false,
 };
 
 const voicingCache = new Map();
@@ -64,31 +72,47 @@ function voicingFor(rootPc, qualityId) {
 /* ---------------------------------------------------------------- *
  * Analisis file
  * ---------------------------------------------------------------- */
+function renderProgress(progress, text = '') {
+  const pct = Math.max(2, Math.min(100, Math.round(progress * 100)));
+  els.progress.style.width = `${pct}%`;
+  if (text) els.statusText.textContent = text;
+}
+
+function updateCancelButton() {
+  const visible = Boolean(state.controller) || state.recording;
+  els.cancel.classList.toggle('hidden', !visible);
+  els.cancel.textContent = state.recording ? 'Batalkan rekaman' : 'Batalkan';
+}
+
 function setBusy(busy, text = '') {
   els.status.classList.toggle('hidden', !busy && !text);
   els.statusText.textContent = text;
-  if (busy) els.progress.style.width = '0%';
+  if (busy) renderProgress(0.02, '');
+  els.file.disabled = busy;
+  els.record.disabled = busy;
+  els.drop.classList.toggle('is-busy', busy);
+  updateCancelButton();
 }
 
-async function handleFile(file) {
-  if (!file) return;
-  if (!/^audio\//.test(file.type) && !/\.(mp3|wav|m4a|ogg|flac|aac)$/i.test(file.name)) {
-    setBusy(false, 'File ini bukan audio. Pilih mp3, wav, m4a, atau ogg.');
-    els.status.classList.remove('hidden');
-    return;
-  }
+const isAudioFile = (file) =>
+  /^audio\//.test(file.type) || /\.(mp3|wav|m4a|ogg|flac|aac)$/i.test(file.name);
+
+/** Analisis dijalankan di Web Worker, jadi UI tetap bisa dipakai dan dibatalkan. */
+async function runAnalysis(name, analyze) {
   stopPlayback();
-  setBusy(true, `Menganalisis ${file.name}…`);
-  els.progress.style.width = '5%';
+  const controller = new AbortController();
+  state.controller = controller;
+  setBusy(true, `Menganalisis ${name}…`);
   els.result.classList.add('hidden');
 
   try {
-    const analysis = await analyzeAudioFile(file, (progress, text) => {
-      els.progress.style.width = `${Math.round(progress * 100)}%`;
-      els.statusText.textContent = text;
-    });
+    const analysis = await analyze({ onProgress: renderProgress, signal: controller.signal });
     state.analysis = analysis;
-    setBusy(false, `${file.name} · ${analysis.segments.length} segmen chord · ${formatTime(analysis.duration)}`);
+    const origin = analysis.origin === 'mic' ? 'mikrofon' : 'file';
+    setBusy(
+      false,
+      `${analysis.name} · ${analysis.segments.length} segmen chord · ${formatTime(analysis.duration)} · sumber ${origin}`,
+    );
     els.status.classList.remove('hidden');
     renderAnalysis();
     renderVibes();
@@ -96,9 +120,96 @@ async function handleFile(file) {
     els.result.classList.remove('hidden');
     els.result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   } catch (error) {
-    setBusy(false, error.message || 'Gagal menganalisis file ini.');
+    const cancelled = error?.name === 'AbortError';
+    setBusy(false, cancelled ? 'Analisis dibatalkan.' : error?.message || 'Gagal menganalisis audio ini.');
     els.status.classList.remove('hidden');
+  } finally {
+    if (state.controller === controller) state.controller = null;
+    updateCancelButton();
   }
+}
+
+function cancelAnalysis() {
+  state.controller?.abort();
+}
+
+function handleFile(file) {
+  if (!file) return;
+  if (state.recording) {
+    setBusy(false, 'Sedang merekam — hentikan rekaman dulu sebelum memilih file.');
+    els.status.classList.remove('hidden');
+    return;
+  }
+  if (!isAudioFile(file)) {
+    setBusy(false, 'File ini bukan audio. Pilih mp3, wav, m4a, atau ogg.');
+    els.status.classList.remove('hidden');
+    return;
+  }
+  runAnalysis(file.name, (options) => analyzeAudioFile(file, options));
+}
+
+/* ---------------------------------------------------------------- *
+ * Rekaman mikrofon — pipeline analisis yang sama
+ * ---------------------------------------------------------------- */
+function setRecordingUI(active) {
+  state.recording = active;
+  els.record.setAttribute('aria-pressed', String(active));
+  els.recordLabel.textContent = active ? 'Stop & analisis' : 'Rekam dari mikrofon';
+  els.status.classList.toggle('is-recording', active);
+  els.file.disabled = active || Boolean(state.controller);
+  els.drop.classList.toggle('is-busy', active || Boolean(state.controller));
+  updateCancelButton();
+}
+
+function updateRecording(seconds) {
+  const elapsed = Math.min(seconds, MIC_MAX_SECONDS);
+  const tail =
+    seconds >= MIC_MAX_SECONDS
+      ? ' · batas tercapai, menganalisis…'
+      : ' · ketuk “Stop & analisis” bila sudah cukup';
+  renderProgress(elapsed / MIC_MAX_SECONDS, `Merekam… ${formatTime(elapsed)} / ${formatTime(MIC_MAX_SECONDS)}${tail}`);
+}
+
+async function toggleRecording() {
+  if (state.recording) {
+    state.recorder?.stop();
+    return;
+  }
+  if (state.controller) cancelAnalysis();
+  stopPlayback();
+  els.result.classList.add('hidden');
+  setBusy(true, 'Menyiapkan mikrofon…');
+  els.status.classList.remove('hidden');
+
+  let recorder;
+  try {
+    recorder = await startMicRecording({ maxSeconds: MIC_MAX_SECONDS, onTick: updateRecording });
+  } catch (error) {
+    setBusy(false, micErrorMessage(error));
+    els.status.classList.remove('hidden');
+    return;
+  }
+
+  state.recorder = recorder;
+  setBusy(false);
+  els.status.classList.remove('hidden');
+  setRecordingUI(true);
+  updateRecording(0);
+
+  let blob = null;
+  try {
+    blob = await recorder.done;
+  } finally {
+    state.recorder = null;
+    setRecordingUI(false);
+  }
+
+  if (!blob || !blob.size) {
+    setBusy(false, 'Rekaman kosong atau dibatalkan.');
+    els.status.classList.remove('hidden');
+    return;
+  }
+  runAnalysis('Rekaman mikrofon', (options) => analyzeAudioBlob(blob, options));
 }
 
 function renderAnalysis() {
@@ -328,13 +439,23 @@ function wireEvents() {
 
   els.play.addEventListener('click', startPlayback);
   els.stop.addEventListener('click', stopPlayback);
+  els.record.addEventListener('click', toggleRecording);
+  els.cancel.addEventListener('click', () => {
+    if (state.recording) state.recorder?.cancel();
+    else cancelAnalysis();
+  });
 }
 
 function init() {
   if (!els.drop) return;
+  if (!isMicSupported()) {
+    els.record.hidden = true;
+    els.recordHint.hidden = true;
+  }
   wireEvents();
   renderVibes();
   els.play.setAttribute('aria-pressed', 'false');
+  updateCancelButton();
 }
 
 init();
@@ -347,5 +468,7 @@ window.fretMasterSong = {
     return state.arrangement;
   },
   handleFile,
+  cancelAnalysis,
+  toggleRecording,
   getVibe,
 };

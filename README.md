@@ -28,7 +28,10 @@ assets/js/chords.js        Kamus shape (movable + open) & generator voicing
 assets/js/audio.js         Synth gitar Web Audio (additive harmonic + noise pick + reverb)
 assets/js/fretboard.js     Renderer diagram SVG dinamis
 assets/js/app.js           State UI, selektor nada/kualitas, navigasi posisi, audio
-assets/js/analyze.js       Analisis audio: FFT → chroma → chord + nada dasar
+assets/js/analyze.js       Orkestrasi analisis: decode, mono 11 kHz, jalankan worker
+assets/js/analysis-core.js Inti analisis bebas DOM: FFT → chroma → chord + nada dasar
+assets/js/analysis-worker.js  Web Worker yang menjalankan analysis-core.js
+assets/js/mic.js           Rekaman mikrofon singkat (MediaRecorder)
 assets/js/reharm.js        Preset vibe/genre untuk reharmonisasi progresi
 assets/js/song.js          UI analisis lagu: unggah file, chart aransemen, pemutar
 scripts/validate.mjs       Validator teori musik untuk seluruh voicing
@@ -59,6 +62,23 @@ satu putaran dengan keterangan `×N`, dan pemutar tetap memainkan seluruh lagu.
 
 Analisis bersifat heuristik: rekaman dengan distorsi, drum besar, atau vokal dominan bisa
 salah terbaca, jadi selalu bandingkan dengan chord chart asli.
+
+### Worker, progres, dan pembatalan
+
+FFT + pencocokan chord dijalankan di **Web Worker** (`analysis-worker.js`), sehingga file
+panjang tidak membekukan halaman — terutama di ponsel. Progres tampil per tahap
+(membaca → mendekode → menyeragamkan → menganalisis spektrum → mencocokkan chord) dan
+tombol **Batalkan** menghentikan worker seketika. Bila browser tidak mendukung Worker,
+analisis otomatis jatuh ke jalur inline di halaman.
+
+### Rekam dari mikrofon
+
+Selain file, progresi bisa direkam langsung: tombol **Rekam dari mikrofon** memakai
+`MediaRecorder` (maks 2 menit), lalu hasil rekaman masuk ke pipeline yang sama
+(decode → mono 11 kHz → worker). Audio mikrofon tidak diunggah dan tidak disimpan;
+rekaman dibuang setelah dianalisis. Izin mikrofon hanya diminta saat tombol ditekan.
+Untuk hasil terbaik, mainkan akustik/clean 15–30 detik dengan sedikit noise ruangan.
+Aplikasi tetap berjalan penuh tanpa mikrofon — tombolnya disembunyikan bila tidak didukung.
 
 ## Deploy ke GitHub Pages
 

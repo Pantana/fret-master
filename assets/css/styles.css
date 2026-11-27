@@ -529,6 +529,36 @@ body::before {
   background: rgba(240, 166, 60, 0.13);
 }
 
+.song-drop.is-busy {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+/* Tombol rekam mikrofon */
+#song-record[aria-pressed='true'] {
+  border-color: rgba(255, 122, 92, 0.75);
+  background: rgba(255, 92, 60, 0.18);
+  color: #ffd6cc;
+}
+
+#song-record[aria-pressed='true']::before {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: #ff6b4a;
+  animation: rec-pulse 1s ease-in-out infinite;
+}
+
+#song-status.is-recording #song-progress {
+  background: #ff6b4a;
+}
+
+@keyframes rec-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+
 .song-drop-label {
   display: flex;
   flex-direction: column;
